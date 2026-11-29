@@ -1,0 +1,13 @@
+# Cấu hình triển khai lên Render.com (gói miễn phí, máy chủ ở Singapore)
+services:
+  - type: web
+    name: nhom17-phan-tich-cam-xuc
+    runtime: python
+    region: singapore
+    plan: free
+    buildCommand: echo "Khong can cai thu vien - chi dung thu vien chuan cua Python"
+    startCommand: python web_server.py
+    healthCheckPath: /
+    envVars:
+      - key: PYTHONIOENCODING
+        value: utf-8
