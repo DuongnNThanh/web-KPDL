@@ -212,7 +212,8 @@ function render() {
 
   $("#product").innerHTML = (p.thumbnail ? `<img src="${esc(p.thumbnail)}" alt="">` : "") +
     `<div><h2>${p.url ? `<a href="${esc(p.url)}" target="_blank" style="color:inherit">${esc(p.name)}</a>` : esc(p.name)}</h2>
-     <div class="meta">${p.rating_average != null ? `★ ${p.rating_average}/5 trên Tiki · ` : ""}${p.total_reviews_api != null ? `${fmt(p.total_reviews_api)} đánh giá · đã lấy ${fmt(s.fetched)}` : `${fmt(s.fetched)} bình luận`}</div></div>`;
+     <div class="meta">${p.rating_average != null ? `★ ${p.rating_average}/5 trên Tiki · ` : ""}${p.total_reviews_api != null ? `${fmt(p.total_reviews_api)} đánh giá · đã lấy ${fmt(s.fetched)}` : `${fmt(s.fetched)} bình luận`}</div>
+     ${d.snapshot ? `<div class="warn">Dữ liệu bình luận lấy sẵn ngày ${esc(d.snapshot.split("-").reverse().join("/"))} (Tiki chặn truy cập trực tiếp từ máy chủ ở nước ngoài).</div>` : ""}</div>`;
 
   const kpi = (v, l, c) => `<div class="kpi"><div class="v" style="${c ? "color:" + c : ""}">${v}</div><div class="l">${l}</div></div>`;
   $("#kpis").innerHTML =

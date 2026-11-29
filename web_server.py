@@ -101,6 +101,23 @@ def fetch_tiki(product_id, spid):
     return info, reviews
 
 
+# Tiki chặn truy cập từ máy chủ đặt ở nước ngoài (VD: Render ở Singapore -> HTTP 403).
+# Vì vậy bình luận của các sản phẩm mẫu được lấy sẵn (luu_du_lieu_mau.py) và lưu trong thư mục samples/.
+SAMPLES_DIR = "samples"
+BLOCKED_MSG = ("Tiki chặn truy cập từ máy chủ đặt ở nước ngoài nên bản web công khai không lấy trực tiếp "
+               "được bình luận của sản phẩm này. Hãy bấm một trong các sản phẩm mẫu bên dưới, hoặc copy "
+               "bình luận sang tab \"Dán bình luận\". (Khi chạy web_server.py trên máy cá nhân ở Việt Nam "
+               "thì dán link Tiki bất kỳ đều được.)")
+
+
+def load_sample(product_id):
+    path = os.path.join(SAMPLES_DIR, f"{product_id}.json")
+    if not os.path.exists(path):
+        return None
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
 # ---------------------------------------------------------------------------
 # Phân tích bằng mô hình Naive Bayes thuần
 # ---------------------------------------------------------------------------
@@ -206,14 +223,20 @@ class Handler(BaseHTTPRequestHandler):
             pid, spid = parse_tiki_url(req.get("url", ""))
             if not pid:
                 return self._send(400, {"error": "Không nhận ra link Tiki. Link cần có dạng ...-p123456.html?spid=..."})
+            snapshot = None
             try:
                 info, reviews = fetch_tiki(pid, spid)
             except Exception as e:
-                return self._send(502, {"error": f"Không lấy được bình luận từ Tiki: {e}"})
+                sample = load_sample(pid)
+                if not sample:
+                    msg = BLOCKED_MSG if "403" in str(e) else f"Không lấy được bình luận từ Tiki: {e}"
+                    return self._send(502, {"error": msg})
+                info, reviews, snapshot = sample["product"], sample["reviews"], sample["fetched_at"]
             if not reviews:
                 return self._send(200, {"product": info, "error": "Sản phẩm này chưa có bình luận nào."})
             result = analyze(reviews)
             result["product"] = info
+            result["snapshot"] = snapshot      # None = lấy trực tiếp; có giá trị = dùng dữ liệu lấy sẵn
             return self._send(200, result)
 
         if self.path == "/api/text":

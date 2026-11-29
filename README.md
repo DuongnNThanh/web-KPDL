@@ -40,3 +40,19 @@ Sau đó mở http://localhost:8000.
 ## Triển khai
 
 Repo có sẵn tệp `render.yaml` để triển khai lên [Render](https://render.com) bằng gói miễn phí. Khi chạy trên Render, máy chủ tự nhận cổng từ biến môi trường `PORT`.
+
+### Vì sao có thư mục `samples/`
+
+Tiki chặn truy cập từ máy chủ đặt ở nước ngoài, nên bản web trên Render nhận lỗi `HTTP 403` khi lấy bình luận.
+
+- **3 sản phẩm mẫu:** bình luận đã được lấy sẵn bằng `luu_du_lieu_mau.py` trên máy ở Việt Nam và lưu trong `samples/`. Khi Tiki chặn, máy chủ phân tích bản lưu này. Trang web ghi rõ ngày lấy dữ liệu.
+- **Link khác:** trang báo không lấy được bình luận. Người dùng có thể copy bình luận sang tab "Dán bình luận".
+
+Khi chạy `web_server.py` trên máy cá nhân ở Việt Nam thì dán link Tiki bất kỳ đều được.
+
+Cập nhật dữ liệu mẫu:
+
+```bash
+python luu_du_lieu_mau.py
+git add samples && git commit -m "Cập nhật dữ liệu mẫu" && git push
+```
