@@ -200,7 +200,9 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def do_GET(self):
-        if self.path in ("/", "/index.html"):
+        # Bỏ phần ?... mà Zalo/Facebook tự gắn vào link (VD: /?zarsrc=30, /?fbclid=...)
+        path = urllib.parse.urlparse(self.path).path
+        if path in ("", "/", "/index.html"):
             with open("web/index.html", "rb") as f:
                 self._send(200, f.read(), "text/html; charset=utf-8")
         else:
@@ -219,7 +221,8 @@ class Handler(BaseHTTPRequestHandler):
         except Exception:
             return self._send(400, {"error": "Dữ liệu gửi lên không hợp lệ"})
 
-        if self.path == "/api/tiki":
+        path = urllib.parse.urlparse(self.path).path
+        if path == "/api/tiki":
             pid, spid = parse_tiki_url(req.get("url", ""))
             if not pid:
                 return self._send(400, {"error": "Không nhận ra link Tiki. Link cần có dạng ...-p123456.html?spid=..."})
@@ -239,7 +242,7 @@ class Handler(BaseHTTPRequestHandler):
             result["snapshot"] = snapshot      # None = lấy trực tiếp; có giá trị = dùng dữ liệu lấy sẵn
             return self._send(200, result)
 
-        if self.path == "/api/text":
+        if path == "/api/text":
             lines = [l.strip() for l in req.get("text", "").split("\n") if l.strip()]
             if not lines:
                 return self._send(400, {"error": "Hãy dán ít nhất một bình luận (mỗi dòng một bình luận)."})
