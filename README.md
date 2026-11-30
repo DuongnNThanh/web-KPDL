@@ -6,6 +6,10 @@ Trang web demo của đồ án môn **Khai phá dữ liệu**, Khoa Công nghệ
 
 Thành viên Nhóm 17: Phạm Tiến Dũng, Lê Hồng Dương, Nguyễn Thành Dương.
 
+**Dùng thử:** https://nhom17-phan-tich-cam-xuc.onrender.com
+
+Lần mở đầu tiên có thể phải chờ 30–60 giây. Gói miễn phí của Render tạm dừng khi không có ai truy cập.
+
 ## Trang web làm gì
 
 - **Dán link sản phẩm Tiki:** máy chủ lấy tối đa 500 bình luận qua API công khai của Tiki. Mỗi bình luận được phân loại **positive** (hài lòng) hoặc **negative** (không hài lòng).
