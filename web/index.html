@@ -7,7 +7,7 @@
 <style>
   :root{
     --bg:#f6f7f9; --card:#fff; --ink:#1d2330; --muted:#667085; --line:#e4e7ec;
-    --pos:#1f9d6b; --pos-soft:#dcf3e9; --neg:#d64545; --neg-soft:#fbe3e3; --accent:#2e5bff;
+    --pos:#1f9d6b; --pos-soft:#dcf3e9; --mix:#d97706; --mix-soft:#fef3c7; --neg:#d64545; --neg-soft:#fbe3e3; --accent:#2e5bff;
   }
   *{box-sizing:border-box}
   body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
@@ -40,7 +40,7 @@
   .product img{width:84px;height:84px;object-fit:contain;border:1px solid var(--line);border-radius:8px;background:#fff}
   .product h2{margin:0 0 4px;font-size:18px}
   .product .meta{color:var(--muted);font-size:14px}
-  .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:16px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
   .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
   .kpi .v{font-size:26px;font-weight:700}
   .kpi .l{font-size:13px;color:var(--muted)}
@@ -61,6 +61,7 @@
   .badge{flex:0 0 112px;font-size:12px}
   .pill{display:inline-block;padding:2px 9px;border-radius:99px;font-weight:600}
   .pill.positive{background:var(--pos-soft);color:var(--pos)}
+  .pill.mixed{background:var(--mix-soft);color:var(--mix)}
   .pill.negative{background:var(--neg-soft);color:var(--neg)}
   .pill.muted{background:#eef0f3;color:var(--muted)}
   .stars{color:#f5a524;letter-spacing:1px}
@@ -71,7 +72,18 @@
   mark.p{background:var(--pos-soft);color:#13714c}
   .warn{font-size:12px;color:#b54708;margin-top:3px}
   .note{font-size:13px;color:var(--muted)}
-  @media (max-width:800px){header h1{font-size:19px}.kpis{grid-template-columns:repeat(2,1fr)}.grid2,.words{grid-template-columns:1fr}.row{flex-direction:column}button.go{padding:11px}}
+  .asp-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+  .asp-tag{font-size:11.5px;padding:2px 8px;border-radius:99px;font-weight:600;border:1px solid transparent}
+  .asp-tag.positive{background:var(--pos-soft);color:var(--pos);border-color:#b7e4cf}
+  .asp-tag.neutral{background:var(--mix-soft);color:var(--mix);border-color:#fde68a}
+  .asp-tag.negative{background:var(--neg-soft);color:var(--neg);border-color:#f5c2c2}
+  .asp-row{display:flex;align-items:center;gap:10px;margin:9px 0;font-size:13.5px}
+  .asp-row .aname{width:170px;font-weight:600}
+  .asp-row .abar{flex:1;display:flex;height:20px;border-radius:5px;overflow:hidden;background:#eef0f3}
+  .asp-row .astat{width:215px;text-align:right;font-size:12.5px;color:var(--muted)}
+  .model-bar{display:flex;align-items:center;gap:8px;margin-left:auto;font-size:13px;color:var(--muted)}
+  .model-bar select{padding:5px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;color:var(--ink);background:#fff}
+  @media (max-width:800px){header h1{font-size:19px}.kpis{grid-template-columns:repeat(2,1fr)}.grid2,.words{grid-template-columns:1fr}.row{flex-direction:column}button.go{padding:11px}.asp-row{flex-wrap:wrap}.asp-row .aname,.asp-row .astat{width:auto}}
 </style>
 </head>
 <body>
@@ -87,9 +99,18 @@
 
 <main>
   <section class="card">
-    <div class="tabs">
+    <div class="tabs" style="align-items:center;flex-wrap:wrap">
       <button class="tab on" data-mode="tiki">Dán link Tiki</button>
       <button class="tab" data-mode="text">Dán bình luận</button>
+      <div class="model-bar">
+        <label for="model-sel">Thuật toán:</label>
+        <select id="model-sel">
+          <option value="smo_bigram" selected>SMO Nâng cao (Bigram TF-IDF – 94,00%)</option>
+          <option value="smo">SMO (Unigram chuẩn Weka – 92,28%)</option>
+          <option value="nb">Multinomial Naive Bayes (90,56%)</option>
+          <option value="j48">J48 (Cây quyết định C4.5 – 82,84%)</option>
+        </select>
+      </div>
     </div>
     <div id="mode-tiki">
       <div class="row">
@@ -126,10 +147,16 @@
       </section>
       <section class="card" id="star-card">
         <h3>Số sao khách chấm so với cảm xúc mô hình dự đoán</h3>
-        <div class="legend"><span><i class="dot" style="background:var(--pos)"></i>Positive</span><span><i class="dot" style="background:var(--neg)"></i>Negative</span></div>
+        <div class="legend"><span><i class="dot" style="background:var(--pos)"></i>Hài lòng</span><span><i class="dot" style="background:var(--mix)"></i>Hỗn hợp / TT</span><span><i class="dot" style="background:var(--neg)"></i>Chưa hài lòng</span></div>
         <div id="stars"></div>
       </section>
     </div>
+
+    <section class="card" id="aspect-card">
+      <h3>Phân tích cảm xúc theo khía cạnh (ABSA — 5 khía cạnh)</h3>
+      <div class="legend"><span><i class="dot" style="background:var(--pos)"></i>Hài lòng</span><span><i class="dot" style="background:var(--mix)"></i>Trung tính</span><span><i class="dot" style="background:var(--neg)"></i>Chưa hài lòng</span><span id="asp-cov" style="margin-left:auto"></span></div>
+      <div id="aspects"></div>
+    </section>
 
     <section class="card" id="month-card">
       <h3>Xu hướng theo tháng</h3>
@@ -149,8 +176,9 @@
       <h3>Chi tiết từng bình luận</h3>
       <div class="filters" id="filters">
         <button class="tab on" data-f="all">Tất cả</button>
-        <button class="tab" data-f="negative">Negative (tệ nhất trước)</button>
-        <button class="tab" data-f="positive">Positive</button>
+        <button class="tab" data-f="negative">Chưa hài lòng (Negative)</button>
+        <button class="tab" data-f="mixed">Hỗn hợp / Trung tính</button>
+        <button class="tab" data-f="positive">Hài lòng (Positive)</button>
         <button class="tab" data-f="mismatch">Lệch sao ↔ cảm xúc</button>
         <button class="tab" data-f="skip">Không dự đoán được</button>
         <span class="sp"></span>
@@ -192,7 +220,7 @@ async function call(path, body, btn) {
   } catch (e) { $("#err").textContent = "Không kết nối được máy chủ: " + e; }
   finally { btn.disabled = false; btn.textContent = old; }
 }
-$("#go-tiki").onclick = () => call("/api/tiki", {url: $("#url").value}, $("#go-tiki"));
+$("#go-tiki").onclick = () => call("/api/tiki", {url: $("#url").value, model: $("#model-sel").value}, $("#go-tiki"));
 $("#url").onkeydown = e => { if (e.key === "Enter") $("#go-tiki").click(); };
 // link mẫu: bấm là điền link vào ô và phân tích luôn
 document.querySelectorAll(".sample").forEach(b => b.onclick = () => {
@@ -200,7 +228,7 @@ document.querySelectorAll(".sample").forEach(b => b.onclick = () => {
   $("#url").value = b.dataset.url;
   $("#go-tiki").click();
 });
-$("#go-text").onclick = () => call("/api/text", {text: $("#text").value}, $("#go-text"));
+$("#go-text").onclick = () => call("/api/text", {text: $("#text").value, model: $("#model-sel").value}, $("#go-text"));
 
 // ---------- hiển thị ----------
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -219,14 +247,16 @@ function render() {
   $("#kpis").innerHTML =
     kpi(s.satisfaction == null ? "–" : s.satisfaction.toLocaleString("vi-VN") + "%", "Mức độ hài lòng", "var(--pos)") +
     kpi(fmt(s.analyzed), `Bình luận được phân tích<br>(${fmt(s.empty)} chỉ chấm sao, ${fmt(s.oov)} ngoài từ điển)`) +
-    kpi(fmt(s.positive), "Positive – hài lòng", "var(--pos)") +
-    kpi(fmt(s.negative), "Negative – không hài lòng", "var(--neg)") +
+    kpi(fmt(s.positive), "Positive – Hài lòng", "var(--pos)") +
+    kpi(fmt(s.mixed || 0), "Hỗn hợp / Trung tính", "var(--mix)") +
+    kpi(fmt(s.negative), "Negative – Chưa hài lòng", "var(--neg)") +
     kpi(fmt(s.mismatch), "Lệch giữa số sao và nội dung", "#b54708");
 
-  donut(s.positive, s.negative);
-  const hasStars = Object.values(d.by_star).some(v => v.positive + v.negative);
+  donut(s.positive, s.mixed || 0, s.negative);
+  const hasStars = Object.values(d.by_star).some(v => v.positive + (v.mixed || 0) + v.negative);
   $("#star-card").classList.toggle("hidden", !hasStars);
   if (hasStars) starBars(d.by_star);
+  renderAspects(d.aspects || {}, s);
   const months = Object.entries(d.by_month);
   $("#month-card").classList.toggle("hidden", months.length < 2);
   if (months.length >= 2) monthChart(months);
@@ -236,31 +266,65 @@ function render() {
   renderList();
 }
 
-function donut(pos, neg) {
-  const tot = pos + neg; if (!tot) { $("#donut").innerHTML = '<p class="note">Không có bình luận nào dự đoán được.</p>'; return; }
-  const R = 70, C = 2 * Math.PI * R, fp = pos / tot;
+function donut(pos, mix, neg) {
+  const tot = pos + mix + neg; if (!tot) { $("#donut").innerHTML = '<p class="note">Không có bình luận nào dự đoán được.</p>'; return; }
+  const R = 70, C = 2 * Math.PI * R, fp = pos / tot, fm = mix / tot, fn = neg / tot;
+  const satPct = Math.round((pos + 0.5 * mix) / tot * 100);
   $("#donut").innerHTML = `<div style="display:flex;align-items:center;gap:28px">
    <svg width="180" height="180" viewBox="0 0 180 180">
      <circle cx="90" cy="90" r="${R}" fill="none" stroke="var(--neg)" stroke-width="26"/>
+     <circle cx="90" cy="90" r="${R}" fill="none" stroke="var(--mix)" stroke-width="26"
+       stroke-dasharray="${C * (fp + fm)} ${C}" transform="rotate(-90 90 90)"/>
      <circle cx="90" cy="90" r="${R}" fill="none" stroke="var(--pos)" stroke-width="26"
        stroke-dasharray="${C * fp} ${C}" transform="rotate(-90 90 90)"/>
-     <text x="90" y="88" text-anchor="middle" font-size="28" font-weight="700" fill="var(--ink)">${Math.round(fp * 100)}%</text>
+     <text x="90" y="88" text-anchor="middle" font-size="28" font-weight="700" fill="var(--ink)">${satPct}%</text>
      <text x="90" y="110" text-anchor="middle" font-size="12" fill="var(--muted)">hài lòng</text>
    </svg>
-   <div style="font-size:14px"><div><i class="dot" style="background:var(--pos)"></i>Positive: <b>${pos}</b> (${(fp*100).toFixed(1)}%)</div>
-   <div style="margin-top:6px"><i class="dot" style="background:var(--neg)"></i>Negative: <b>${neg}</b> (${((1-fp)*100).toFixed(1)}%)</div></div></div>`;
+   <div style="font-size:14px">
+     <div><i class="dot" style="background:var(--pos)"></i>Hài lòng: <b>${pos}</b> (${(fp*100).toFixed(1)}%)</div>
+     <div style="margin-top:6px"><i class="dot" style="background:var(--mix)"></i>Hỗn hợp / Trung tính: <b>${mix}</b> (${(fm*100).toFixed(1)}%)</div>
+     <div style="margin-top:6px"><i class="dot" style="background:var(--neg)"></i>Chưa hài lòng: <b>${neg}</b> (${(fn*100).toFixed(1)}%)</div>
+   </div></div>`;
+}
+
+function renderAspects(asps, s) {
+  const entries = Object.entries(asps);
+  const hasAny = entries.some(([, v]) => v.total > 0);
+  $("#aspect-card").classList.toggle("hidden", !hasAny);
+  if (!hasAny) return;
+  const covPct = s.analyzed ? ((s.aspect_covered || 0) / s.analyzed * 100).toFixed(1) : "0.0";
+  $("#asp-cov").textContent = `Độ phủ: ${s.aspect_covered || 0}/${s.analyzed} bình luận (${covPct}%) · Mô hình: ${DATA.model ? DATA.model.name : ""}`;
+  $("#aspects").innerHTML = entries.map(([name, v]) => {
+    const t = v.total || 0, neu = v.neutral || 0;
+    const pPct = t ? (v.positive / t * 100) : 0;
+    const mPct = t ? (neu / t * 100) : 0;
+    const nPct = t ? (v.negative / t * 100) : 0;
+    const statHtml = t
+      ? `<b style="color:var(--pos)">${pPct.toFixed(0)}%</b> Pos${neu ? ` · <b style="color:var(--mix)">${mPct.toFixed(0)}%</b> TT` : ""} · <b style="color:var(--neg)">${nPct.toFixed(0)}%</b> Neg (${t})`
+      : "Chưa đề cập";
+    return `<div class="asp-row">
+      <span class="aname">${esc(name)}</span>
+      <div class="abar">
+        <div title="Hài lòng: ${v.positive} (${pPct.toFixed(1)}%)" style="width:${pPct}%;background:var(--pos)"></div>
+        <div title="Trung tính: ${neu} (${mPct.toFixed(1)}%)" style="width:${mPct}%;background:var(--mix)"></div>
+        <div title="Chưa hài lòng: ${v.negative} (${nPct.toFixed(1)}%)" style="width:${nPct}%;background:var(--neg)"></div>
+      </div>
+      <span class="astat">${statHtml}</span>
+    </div>`;
+  }).join("");
 }
 
 function starBars(byStar) {
-  const rows = ["5","4","3","2","1"], max = Math.max(1, ...rows.map(k => byStar[k].positive + byStar[k].negative));
+  const rows = ["5","4","3","2","1"], max = Math.max(1, ...rows.map(k => byStar[k].positive + (byStar[k].mixed || 0) + byStar[k].negative));
   $("#stars").innerHTML = rows.map(k => {
-    const v = byStar[k], t = v.positive + v.negative, w = 100 * t / max;
+    const v = byStar[k], m = v.mixed || 0, t = v.positive + m + v.negative, w = 100 * t / max;
     return `<div style="display:flex;align-items:center;gap:8px;margin:7px 0;font-size:13px">
       <span style="width:34px">${k} ★</span>
       <div style="flex:1;display:flex"><div style="width:${w}%;display:flex;height:18px;border-radius:3px;overflow:hidden;background:#eef0f3">
-        <div title="Positive ${v.positive}" style="width:${t ? 100*v.positive/t : 0}%;background:var(--pos)"></div>
-        <div title="Negative ${v.negative}" style="width:${t ? 100*v.negative/t : 0}%;background:var(--neg)"></div></div></div>
-      <span style="width:70px;color:var(--muted)">${v.positive} / ${v.negative}</span></div>`;
+        <div title="Hài lòng ${v.positive}" style="width:${t ? 100*v.positive/t : 0}%;background:var(--pos)"></div>
+        <div title="Hỗn hợp ${m}" style="width:${t ? 100*m/t : 0}%;background:var(--mix)"></div>
+        <div title="Chưa hài lòng ${v.negative}" style="width:${t ? 100*v.negative/t : 0}%;background:var(--neg)"></div></div></div>
+      <span style="width:82px;color:var(--muted)">${v.positive} / ${m} / ${v.negative}</span></div>`;
   }).join("");
 }
 
@@ -288,24 +352,20 @@ function wordBars(sel, items, color) {
     <div class="bar" style="width:${Math.max(4, 200 * n / max)}px;background:${color}"></div><span class="n">${n}</span></div>`).join("");
 }
 
-// tô màu từ khóa giữ nguyên văn bản gốc
+// tô màu từ khóa giữ nguyên văn bản gốc (tách sạch emoji/ký tự đặc biệt dính liền chữ)
 function highlight(text, words) {
-  let out = "", cur = "";
-  const flush = () => {
-    if (!cur) return;
-    const lean = words ? words[cur.toLowerCase()] : undefined;
-    out += lean === undefined || Math.abs(lean) < 0.4 ? esc(cur)
-         : `<mark class="${lean > 0 ? "n" : "p"}" title="log P(w|neg) − log P(w|pos) = ${lean}">${esc(cur)}</mark>`;
-    cur = "";
-  };
-  for (const ch of text) { if (DELIM.has(ch)) { flush(); out += esc(ch); } else cur += ch; }
-  flush(); return out;
+  return String(text ?? "").replace(/[a-zA-Z0-9à-ỹÀ-ỸđĐ]+|[^a-zA-Z0-9à-ỹÀ-ỸđĐ]+/g, tok => {
+    const lean = words ? words[tok.toLowerCase()] : undefined;
+    if (lean === undefined || Math.abs(lean) < 0.4) return esc(tok);
+    return `<mark class="${lean > 0 ? "n" : "p"}" title="Độ nghiêng đặc trưng = ${lean}">${esc(tok)}</mark>`;
+  });
 }
 
 const isMismatch = r => r.status === "ok" && r.stars && ((r.stars >= 4 && r.label === "negative") || (r.stars <= 2 && r.label === "positive"));
 function filtered() {
   let rs = DATA.reviews;
   if (FILTER === "negative") rs = rs.filter(r => r.label === "negative").sort((a, b) => a.p_pos - b.p_pos);
+  else if (FILTER === "mixed") rs = rs.filter(r => r.label === "mixed");
   else if (FILTER === "positive") rs = rs.filter(r => r.label === "positive").sort((a, b) => b.p_pos - a.p_pos);
   else if (FILTER === "mismatch") rs = rs.filter(isMismatch);
   else if (FILTER === "skip") rs = rs.filter(r => r.status !== "ok");
@@ -314,16 +374,22 @@ function filtered() {
 function renderList() {
   document.querySelectorAll("#filters [data-f]").forEach(b => b.classList.toggle("on", b.dataset.f === FILTER));
   const rs = filtered(), shown = rs.slice(0, 300);
+  const lblText = {positive: "Hài lòng", mixed: "Hỗn hợp / TT", negative: "Chưa hài lòng"};
+  const aspText = {positive: "Hài lòng", neutral: "Trung tính", negative: "Chưa hài lòng"};
   $("#list").innerHTML = (shown.length ? "" : '<p class="note">Không có bình luận nào.</p>') + shown.map(r => {
     const stars = r.stars ? `<div class="stars">${"★".repeat(r.stars)}${"☆".repeat(5 - r.stars)}</div>` : "";
     let badge;
-    if (r.status === "ok") badge = `<span class="pill ${r.label}">${r.label === "positive" ? "Positive" : "Negative"}</span>
+    if (r.status === "ok") badge = `<span class="pill ${r.label}">${lblText[r.label] || r.label}</span>
        <div class="sub">P(pos) = ${(r.p_pos * 100).toFixed(1)}%</div>`;
     else badge = `<span class="pill muted">Không dự đoán</span>`;
     const body = r.text ? highlight(r.text, r.words) : `<i class="note">(không viết nội dung${r.title ? " – tiêu đề: “" + esc(r.title) + "”" : ""})</i>`;
     const why = r.status === "oov" ? '<div class="warn">Không chứa từ nào trong từ điển V</div>'
-              : isMismatch(r) ? `<div class="warn">Khách chấm ${r.stars}★ nhưng nội dung được dự đoán là ${r.label}</div>` : "";
-    return `<div class="rv"><div class="badge">${badge}${stars}</div><div class="txt">${body}${why}${r.date ? `<div class="sub">${r.date}</div>` : ""}</div></div>`;
+              : isMismatch(r) ? `<div class="warn">Khách chấm ${r.stars}★ nhưng nội dung được dự đoán là ${lblText[r.label] || r.label}</div>` : "";
+    const aspEntries = Object.entries(r.aspects || {});
+    const aspHtml = aspEntries.length ? `<div class="asp-tags">${aspEntries.map(([a, inf]) =>
+      `<span class="asp-tag ${inf.label}" title="Mệnh đề: ${esc(inf.clause)} | P(pos) = ${(inf.p_pos*100).toFixed(1)}%">${esc(a)}: ${aspText[inf.label] || inf.label} (${(inf.p_pos*100).toFixed(0)}%)</span>`
+    ).join("")}</div>` : "";
+    return `<div class="rv"><div class="badge">${badge}${stars}</div><div class="txt">${body}${aspHtml}${why}${r.date ? `<div class="sub">${r.date}</div>` : ""}</div></div>`;
   }).join("") + (rs.length > 300 ? `<p class="note">… và ${rs.length - 300} bình luận khác (có đầy đủ trong tệp CSV).</p>` : "");
 }
 document.querySelectorAll("#filters [data-f]").forEach(b => b.onclick = () => { FILTER = b.dataset.f; renderList(); });
