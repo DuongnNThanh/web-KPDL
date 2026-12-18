@@ -142,22 +142,22 @@ def analyze(reviews, model_key="smo_bigram"):
         clf = MODEL_SMO_BG
         lean_map = LEAN_SMO_BG
         used_key = "smo_bigram"
-        model_name = "SMO Nâng cao (Bigram TF-IDF - 94,00%)"
+        model_name = "SMO Nâng cao (Bigram TF-IDF)"
     elif model_key == "smo" and MODEL_SMO is not None:
         clf = MODEL_SMO
         lean_map = LEAN_SMO
         used_key = "smo"
-        model_name = "SMO (Unigram chuẩn Weka - 92,28%)"
+        model_name = "SMO (Unigram chuẩn Weka)"
     elif model_key == "j48" and MODEL_J48 is not None:
         clf = MODEL_J48
         lean_map = LEAN_SMO
         used_key = "j48"
-        model_name = "J48 (Cây quyết định C4.5 - 82,84%)"
+        model_name = "J48 (Cây quyết định C4.5)"
     else:
         clf = MODEL_NB
         lean_map = LEAN_NB
         used_key = "nb"
-        model_name = "Multinomial Naive Bayes (90,56%)"
+        model_name = "Multinomial Naive Bayes"
 
     results = []
     aspect_stats = {a: {"positive": 0, "neutral": 0, "negative": 0, "total": 0} for a in ASPECT_ORDER}
